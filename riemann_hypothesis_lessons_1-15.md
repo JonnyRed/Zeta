@@ -290,8 +290,6 @@ convergence.
 4. Does the fact that terms approach zero guarantee
    convergence?
 
----
-
 ## Lesson 5 — Euler's Product and the Primes
 
 Euler discovered that the zeta function can also be
@@ -328,33 +326,108 @@ Multiplying these expansions over the primes generates
 terms corresponding to integers with prime
 factorisations.
 
-### 3. Euler's product formula
+### 3. Prime Explanation
 
-For real $s>1$:
+```python
+import sympy as sp
 
-$$
-\boxed{
-\zeta(s)=
-\prod_{p\ \text{prime}}
-\frac{1}{1-p^{-s}}
-}
-$$
+s = sp.Symbol('s', real=True)
+# Verify geometric series expansion for each prime p
+p = sp.Symbol('p', prime=True)
+geom = sp.series(1 / (1 - p**(-s)), p**(-s), 0, 5)
+print("Geometric series in p^(-s):", geom)
 
-Unique prime factorisation ensures that each positive
-integer appears exactly once in the expanded product.
+# Check product over first few primes for s=2
+primes = [2, 3, 5, 7, 11, 13]
+prod_val = sp.prod([1 / (1 - sp.Integer(p)**(-2)) for p in primes])
+series_val = sum([1 / sp.Integer(n)**2 for n in range(1, 20)])
+print("Product (first 6 primes, s=2):", prod_val.evalf())
+print("Zeta(2) exact:", (sp.pi**2 / 6).evalf())
+print("Series (first 19 terms, s=2):", series_val.evalf())
 
-This is why the product encodes all the terms of the
-zeta series.
 
-### 4. Why it matters
+```
 
-The series definition lists all positive integers.
+```text
+Geometric series in p^(-s): O(1, p, s)
+Product (first 6 primes, s=2): 1.61791766131366
+Zeta(2) exact: 1.64493406684823
+Series (first 19 terms, s=2): 1.59366324391302
 
-The product definition lists primes.
 
-Euler's formula connects the additive description
-of the zeta function with the multiplicative structure
-of integers.
+```
+
+The magic of **Euler's product formula** comes down to two pieces working together: a **geometric series** for each prime, and the **Fundamental Theorem of Arithmetic** (unique prime factorization).
+
+---
+
+#### 1. Each Prime Factor Is a Geometric Series
+
+Look at one factor in the product for a prime $p$:
+
+$$\frac{1}{1 - p^{-s}}$$
+
+Because $s > 1$ and $p \ge 2$, we have $\vert{}p^{-s}\vert{} < 1$. That matches the sum of an infinite geometric series $\frac{1}{1 - r} = 1 + r + r^2 + r^3 + \cdots$ with common ratio $r = p^{-s}$:
+
+$$\frac{1}{1 - p^{-s}} = 1 + p^{-s} + p^{-2s} + p^{-3s} + \cdots = 1 + \frac{1}{p^s} + \frac{1}{p^{2s}} + \frac{1}{p^{3s}} + \cdots$$
+
+So each prime contributes every power of itself ($1, p, p^2, p^3, \dots$) into the denominator.
+
+---
+
+#### 2. How Multiplying Across All Primes Rebuilds Every Integer
+
+When you multiply these series together over all primes ($p = 2, 3, 5, 7, \dots$):
+
+$$\prod_{p \text{ prime}} \frac{1}{1 - p^{-s}} = \left(1 + \frac{1}{2^s} + \frac{1}{4^s} + \cdots\right)\left(1 + \frac{1}{3^s} + \frac{1}{9^s} + \cdots\right)\left(1 + \frac{1}{5^s} + \frac{1}{25^s} + \cdots\right)\cdots$$
+
+When you expand this product using the distributive law, every term you get is formed by picking **one** fraction $\frac{1}{p^{k_p s}}$ from each prime's bracket (choosing $1$ means $k_p = 0$):
+
+$$\left(\frac{1}{2^{k_2 s}}\right)\left(\frac{1}{3^{k_3 s}}\right)\left(\frac{1}{5^{k_5 s}}\right)\cdots = \frac{1}{\left(2^{k_2} 3^{k_3} 5^{k_5} \cdots\right)^s} = \frac{1}{n^s}$$
+
+Here is why **unique prime factorization** is the linchpin:
+
+* **Every integer $n \ge 1$ appears at least once:** By the Fundamental Theorem of Arithmetic, every positive integer $n$ factors uniquely as $n = 2^{k_2} 3^{k_3} 5^{k_5} \cdots$ (with only finitely many exponents $k_p > 0$). Picking $p^{k_p}$ from each prime's factor produces $\frac{1}{n^s}$.
+* **No integer $n \ge 1$ appears more than once:** Because that prime factorization is *unique*, there is only one way to pick exponents from the primes to make a given $n$. No duplicate $\frac{1}{n^s}$ terms are created.
+
+Summing all those expanded terms gives back the Dirichlet series:
+
+$$\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s} = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \frac{1}{5^s} + \cdots$$
+
+*(For example, $\frac{1}{12^s}$ comes solely from picking $\frac{1}{2^{2s}}$ from the $2$-series, $\frac{1}{3^{1s}}$ from the $3$-series, and $1$ from every other prime.)*
+
+---
+
+### 3. Why Connecting "Additive" and "Multiplicative" Matters
+
+* **Additive ($\sum_{n=1}^{\infty} n^{-s}$):** Treats all positive integers as a simple list added together one by one. Addition hides multiplication—it is hard to spot prime numbers just by looking at $1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \cdots$.
+* **Multiplicative ($\prod_{p} (1 - p^{-s})^{-1}$):** Factors the behavior across primes. Because the product equals $\zeta(s)$, analytic properties of $\zeta(s)$—such as where it is zero or has poles—carry direct information about the distribution of prime numbers (which is the bridge into the Prime Number Theorem and the Riemann Hypothesis).
+
+---
+
+### Checking This in SymPy
+
+You can verify both the geometric series expansion and how a finite product over primes approximates $\zeta(s)$ in SymPy:
+
+```python
+import sympy as sp
+
+s = sp.Symbol('s', positive=True)
+p = sp.Symbol('p', prime=True)
+
+# 1. Geometric series expansion of a single prime factor
+factor = 1 / (1 - p**(-s))
+print("Series in p^(-s):", sp.series(factor, p**(-s), 0, 4))
+
+# 2. Compare partial prime product vs. partial zeta sum for s = 2
+primes = [2, 3, 5, 7, 11, 13, 17, 19]
+partial_prod = sp.prod([1 / (1 - sp.Integer(q)**(-2)) for q in primes])
+exact_zeta_2 = sp.pi**2 / 6
+
+print("Partial prime product:", float(partial_prod.evalf()))
+print("Exact zeta(2) = pi^2/6:", float(exact_zeta_2.evalf()))
+
+```
 
 ### Exercises — Lesson 5
 
