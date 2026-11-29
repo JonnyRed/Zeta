@@ -2,32 +2,36 @@
 
 ## Table of contents
 
-- [1. Start with the imaginary unit](#1-start-with-the-imaginary-unit)
-- [2. Complex numbers](#2-complex-numbers)
-- [3. Purely imaginary numbers](#3-purely-imaginary-numbers)
-- [4. Real and imaginary parts](#4-real-and-imaginary-parts)
-- [5. The complex plane](#5-the-complex-plane)
-- [6. Modulus](#6-modulus)
-- [7. Argument and angle](#7-argument-and-angle)
-- [8. Polar form and Euler's formula](#8-polar-form-and-eulers-formula)
-- [9. Complex conjugate](#9-complex-conjugate)
-- [10. Arithmetic](#10-arithmetic)
-- [11. Complex functions](#11-complex-functions)
-- [12. Limits and analyticity](#12-limits-continuity-and-analyticity)
-- [13. Riemann Hypothesis terms](#13-terms-from-the-riemann-hypothesis)
-- [14. Important SymPy tools](#14-important-sympy-tools)
-  - [Create real and complex symbols](#create-real-and-complex-symbols)
-  - [Separate the components](#separate-the-components)
-  - [Find the modulus and argument](#find-the-modulus-and-argument)
-  - [Find the conjugate](#find-the-conjugate)
-  - [Expand a complex expression](#expand-a-complex-expression)
-  - [Simplify exactly](#simplify-exactly)
-  - [Use Euler's formula](#use-eulers-formula)
-  - [Convert to a numerical value](#convert-to-a-numerical-value)
-  - [Evaluate the zeta function](#evaluate-the-zeta-function)
-- [15. SymPy and Python](#15-sympy-and-ordinary-python-two-forms-of-i)
-- [16. Common mistakes](#16-common-mistakes)
-- [17. One compact summary](#17-one-compact-summary)
+- [Imaginary and Complex Numbers](#imaginary-and-complex-numbers)
+  - [Table of contents](#table-of-contents)
+  - [1. Start with the imaginary unit](#1-start-with-the-imaginary-unit)
+  - [2. Complex numbers](#2-complex-numbers)
+  - [3. Purely imaginary numbers](#3-purely-imaginary-numbers)
+  - [4. Real and imaginary parts](#4-real-and-imaginary-parts)
+  - [5. The complex plane](#5-the-complex-plane)
+  - [6. Modulus](#6-modulus)
+  - [7. Argument and angle](#7-argument-and-angle)
+  - [8. Polar form and Euler's formula](#8-polar-form-and-eulers-formula)
+  - [9. Complex conjugate](#9-complex-conjugate)
+  - [10. Arithmetic](#10-arithmetic)
+  - [11. Complex functions](#11-complex-functions)
+  - [12. Limits and analyticity](#12-limits-continuity-and-analyticity)
+  - [13. Riemann Hypothesis terms](#13-terms-from-the-riemann-hypothesis)
+  - [14. Important SymPy tools](#14-important-sympy-tools)
+    - [Create real and complex symbols](#create-real-and-complex-symbols)
+    - [Separate the components](#separate-the-components)
+    - [Find the modulus and argument](#find-the-modulus-and-argument)
+    - [Find the conjugate](#find-the-conjugate)
+    - [Expand a complex expression](#expand-a-complex-expression)
+    - [Simplify exactly](#simplify-exactly)
+    - [Use Euler's formula](#use-eulers-formula)
+    - [Convert to a numerical value](#convert-to-a-numerical-value)
+    - [Evaluate the zeta function](#evaluate-the-zeta-function)
+  - [15. SymPy and Python](#15-sympy-and-ordinary-python-two-forms-of-i)
+  - [16. Common mistakes](#16-common-mistakes)
+  - [17. One compact summary](#17-one-compact-summary)
+  - [18. Analytic continuation](#18-analytic-continuation)
+    - [Patching overlapping disks](#patching-overlapping-disks)
 
 This guide explains the complex-number terms used in
 [Riemann Hypothesis lessons 1-15](./riemann_hypothesis_lessons_1-15.md).
@@ -554,3 +558,70 @@ $$
 | Point in the plane | $(3,4)$ |
 | Argument | $\operatorname{atan2}(4,3)$ |
 | Purely imaginary? | No |
+
+## 18. Analytic continuation
+
+### Patching overlapping disks
+
+Suppose we start with the geometric series centered at $z_c=0$:
+
+$$
+f_1(z)=\sum_{n=0}^{\infty}z^n
+=1+z+z^2+z^3+\cdots
+$$
+
+This series converges inside the open disk
+
+$$
+U_1=\{z\in\mathbb{C}:|z|<1\},
+$$
+
+of radius $1$ centered at $0$. Outside $|z|\ge1$—for example, at
+$z=-\frac32$—the series $f_1(z)$ diverges.
+
+1. **Choose an interior base point.**
+   Pick $z_0=-\frac12$ inside $U_1$. Because $f_1$ is analytic at $z_0$,
+   all derivatives match the underlying function
+
+   $$
+   f(z)=\frac{1}{1-z}.
+   $$
+
+2. **Form a new Taylor series at $z_0$.**
+   Expand around $z_0=-\frac12$:
+
+   $$
+   f_2(z)=
+   \sum_{n=0}^{\infty}
+   \frac{f_1^{(n)}\!\left(-\frac12\right)}{n!}
+   \left(z+\frac12\right)^n.
+   $$
+
+   The nearest singularity is at $z=1$, at distance
+
+   $$
+   \left|1-\left(-\frac12\right)\right|=\frac32.
+   $$
+
+   Thus $f_2(z)$ converges on the open disk
+
+   $$
+   U_2=
+   \left\{
+   z\in\mathbb{C}:
+   \left|z+\frac12\right|<\frac32
+   \right\}.
+   $$
+
+   This disk extends to $z=-2$, well outside $U_1$.
+
+3. **Agree on the overlap $U_1\cap U_2$.**
+   On the shared region, $f_1(z)$ and $f_2(z)$ give identical values.
+
+4. **Evaluate outside $U_1$.**
+   At $z=-\frac32$, which is inside $U_2$ but outside $U_1$,
+   $f_2\!\left(-\frac32\right)$ converges to
+
+   $$
+   \frac{1}{1-(-3/2)}=\frac25=0.4.
+   $$
