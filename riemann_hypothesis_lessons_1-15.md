@@ -298,6 +298,12 @@ expressed as a product over all prime numbers.
 This creates a direct link between the zeta function
 and prime numbers.
 
+For $\operatorname{Re}(s)>1$, Euler's product formula is:
+
+$$
+\zeta(s)=\prod_{p\ \mathrm{prime}}\frac{1}{1-p^{-s}}
+$$
+
 ### 1. A geometric-series identity
 
 $$
@@ -329,23 +335,36 @@ factorisations.
 ### 3. Prime Explanation
 
 ```python
-import sympy as sp
+display(
+    Markdown(
+        "[Lesson 5 Euler's Product and the Primes — Prime Explanation Section 3]"
+        "(riemann_hypothesis_lessons_1-15.md#lesson-5-—-euler's-product-and-the-primes)"
+    )
+)
 
-s = sp.Symbol('s', real=True)
-# Verify geometric series expansion for each prime p
-p = sp.Symbol('p', prime=True)
-geom = sp.series(1 / (1 - p**(-s)), p**(-s), 0, 5)
-print("Geometric series in p^(-s):", geom)
+s = sp.Symbol("s", real=True)
+p = sp.Symbol("p", prime=True)
+q = sp.Symbol("q")
+geom = sp.series(1 / (1 - q), q, 0, 6).removeO().subs(q, p ** (-s))
+display(
+    Math(rf"\text{{Geometric series for first 6 terms in }} p^{{-s}}: {sp.latex(geom)}")
+)
 
-# Check product over first few primes for s=2
 primes = [2, 3, 5, 7, 11, 13]
-prod_val = sp.prod([1 / (1 - sp.Integer(p)**(-2)) for p in primes])
-series_val = sum([1 / sp.Integer(n)**2 for n in range(1, 20)])
-print("Product (first 6 primes, s=2):", prod_val.evalf())
-print("Zeta(2) exact:", (sp.pi**2 / 6).evalf())
-print("Series (first 19 terms, s=2):", series_val.evalf())
+prod_val = sp.prod(1 / (1 - sp.Integer(p) ** (-2)) for p in primes)
+zeta2_exact = sp.zeta(2)
+series_val = sum(1 / sp.Integer(n) ** 2 for n in range(1, 20))
 
-
+display(
+    Math(
+        r"\begin{aligned}"
+        rf"\text{{Product (first 6 primes for s=2): }} & {sp.latex(prod_val.evalf())}\\"
+        rf"\text{{Zeta(2) exact: }} &{sp.latex(zeta2_exact.evalf())}\\"
+        rf"\text{{Zeta(2) as }} \frac{{\pi^2}}{{6}}: &{sp.latex((sp.pi**2 / 6).evalf())}\\"
+        rf"\text{{Series (first 19 terms, s=2): }} &{sp.latex(series_val.evalf())}"
+        r"\end{aligned}"
+    )
+)
 ```
 
 ```text
@@ -353,8 +372,6 @@ Geometric series in p^(-s): O(1, p, s)
 Product (first 6 primes, s=2): 1.61791766131366
 Zeta(2) exact: 1.64493406684823
 Series (first 19 terms, s=2): 1.59366324391302
-
-
 ```
 
 The magic of **Euler's product formula** comes down to two pieces working together: a **geometric series** for each prime, and the **Fundamental Theorem of Arithmetic** (unique prime factorization).
@@ -381,16 +398,31 @@ When you multiply these series together over all primes ($p = 2, 3, 5, 7, \dots$
 
 $$\prod_{p \text{ prime}} \frac{1}{1 - p^{-s}} = \left(1 + \frac{1}{2^s} + \frac{1}{4^s} + \cdots\right)\left(1 + \frac{1}{3^s} + \frac{1}{9^s} + \cdots\right)\left(1 + \frac{1}{5^s} + \frac{1}{25^s} + \cdots\right)\cdots$$
 
-When you expand this product using the distributive law, every term you get is formed by picking **one** fraction $\frac{1}{p^{k_p s}}$ from each prime's bracket (choosing $1$ means $k_p = 0$):
+First take a product over finitely many primes. When it is expanded,
+each term is formed by picking **one** term $1/p^{k_p s}$ from each
+prime's bracket, where $k_p$ is a non-negative integer. Choosing $1$
+means $k_p=0$. For example, using the primes $2$, $3$, and $5$ gives:
 
-$$\left(\frac{1}{2^{k_2 s}}\right)\left(\frac{1}{3^{k_3 s}}\right)\left(\frac{1}{5^{k_5 s}}\right)\cdots = \frac{1}{\left(2^{k_2} 3^{k_3} 5^{k_5} \cdots\right)^s} = \frac{1}{n^s}$$
+$$
+\frac{1}{2^{k_2 s}}\frac{1}{3^{k_3 s}}\frac{1}{5^{k_5 s}}
+=\frac{1}{(2^{k_2}3^{k_3}5^{k_5})^s}
+=\frac{1}{n^s}
+$$
+
+As more primes are included, every positive integer is represented.
+Each integer uses only finitely many primes, with $k_p=0$ for all others.
 
 Here is why **unique prime factorization** is the linchpin:
 
-* **Every integer $n \ge 1$ appears at least once:** By the Fundamental Theorem of Arithmetic, every positive integer $n$ factors uniquely as $n = 2^{k_2} 3^{k_3} 5^{k_5} \cdots$ (with only finitely many exponents $k_p > 0$). Picking $p^{k_p}$ from each prime's factor produces $\frac{1}{n^s}$.
+* **Every integer $n \ge 1$ appears at least once:** By the Fundamental
+  Theorem of Arithmetic, every positive integer $n$ factors as
+  $n = 2^{k_2} 3^{k_3} 5^{k_5} \cdots$, with only finitely many
+  exponents $k_p > 0$. Picking $1/p^{k_p s}$ from each prime's bracket
+  produces $1/n^s$.
 * **No integer $n \ge 1$ appears more than once:** Because that prime factorization is *unique*, there is only one way to pick exponents from the primes to make a given $n$. No duplicate $\frac{1}{n^s}$ terms are created.
 
-Summing all those expanded terms gives back the Dirichlet series:
+For $\operatorname{Re}(s)>1$, taking the limit as more primes are
+included gives the Dirichlet series:
 
 $$\zeta(s) = \sum_{n=1}^{\infty} \frac{1}{n^s} = 1 + \frac{1}{2^s} + \frac{1}{3^s} + \frac{1}{4^s} + \frac{1}{5^s} + \cdots$$
 
@@ -575,7 +607,115 @@ $$
 Complex functions can be evaluated using the usual
 algebra rules, remembering that $i^2=-1$.
 
-### 3. Limits and continuity
+### 3. Visualizing complex functions
+
+A complex function is difficult to plot like an ordinary real function.
+
+For a real function, $y=f(x)$, one horizontal axis represents the input 
+and one vertical axis represents the output. But a complex input 
+already has two coordinates:
+
+$z=x+iy$
+
+Its output also has two coordinates:
+
+$w=f(z)=u+iv$
+
+Plotting both directly would require four real dimensions: $x,y,u,v$. 
+Therefore, a common visualization uses **two planes**:
+
+- **Left plane:** every point represents an input $z$.
+- **Right plane:** the corresponding point represents its output $f(z)$.
+
+The code applies
+
+$f(z)=z^2$
+
+to a collection of input points. For $z=x+iy$,
+
+$\begin{aligned}
+   z^2
+   &=(x+iy)^2 \\
+   &=(x^2-y^2)+2xy\,i.
+\end{aligned}$
+
+Thus the output coordinates are
+
+$u=x^2-y^2,\qquad v=2xy.$
+
+For example:
+
+| $z$ | $z^2$ |
+|:---:|:---:|
+| $0$ | $0$ |
+| $1$ | $1$ |
+| $i$ | $-1$ |
+| $1+i$ | $2i$ |
+| $2+i$ | $3+4i$ |
+
+So the input point $(2,1)$ becomes the output point $(3,4)$.
+
+### Why is there a grid on the left?
+
+The left grid is a collection of input lines:
+
+- A vertical line $x=c$.
+- A horizontal line $y=c$.
+
+The grid makes the transformation easier to see. The right panel plots 
+what happens to those same lines when every point $z$ is replaced by $z^2$.
+
+For a vertical input line $z=c+iy$,
+
+$z^2=(c^2-y^2)+2cy\,i,$
+
+which traces a parabola in the output plane. The horizontal input lines 
+also become parabolas facing the opposite direction.
+
+### Why is squaring special?
+
+It squares the distance from the origin and doubles the angle. If
+
+$z=re^{i\theta},$
+
+then
+
+$z^2=r^2e^{i2\theta}.$
+
+Therefore:
+
+- The distance $r$ becomes $r^2$.
+- The angle $\theta$ becomes $2\theta$.
+
+For example, $i$ has distance $1$ and angle $90^\circ$. Squaring it 
+preserves the distance and doubles the angle to $180^\circ$, producing $-1$.
+
+Also, two different inputs can have the same output:
+
+$z^2=(-z)^2.$
+
+For example, both $z=1$ and $z=-1$ map to $1$. Thus, apart from the 
+origin, squaring covers the output plane twice.
+
+In the notebook, these lines are central:
+
+```python
+line_z = c + 1j * y
+ax2.plot((line_z**2).real, (line_z**2).imag)
+```
+
+They mean:
+
+1. Generate points along an input line.
+2. Square every complex number.
+3. Use the real part of the result as the horizontal coordinate.
+4. Use the imaginary part as the vertical coordinate.
+
+The picture therefore does not represent a height or a surface. 
+It shows where points in the input plane **move** in the output plane.
+
+
+### 4. Limits and continuity
 
 A complex function has a limit at a point if its
 values approach the same complex number as the input
@@ -585,7 +725,7 @@ complex plane.
 This is more demanding than approaching along
 just one line.
 
-### 4. Analytic functions
+### 5. Analytic functions
 
 A function is analytic in a region if it is complex
 differentiable throughout that region.
